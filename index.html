@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ひよこ貯金箱 🐣</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: linear-gradient(160deg, #fff9e6 0%, #fff0f5 100%);
+      font-family: -apple-system, 'Hiragino Maru Gothic Pro', 'Rounded Mplus 1c', sans-serif;
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      padding: 28px 16px 0;
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #e67e22;
+      letter-spacing: 1px;
+    }
+
+    /* ===== CHICK ===== */
+    .chick-area {
+      text-align: center;
+      margin: 8px 0 4px;
+      position: relative;
+    }
+    .chick {
+      font-size: 64px;
+      display: inline-block;
+      transition: transform 0.3s;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+    }
+    .chick.bounce {
+      animation: chickBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes chickBounce {
+      0%   { transform: translateY(0) scale(1); }
+      30%  { transform: translateY(-18px) scale(1.15) rotate(-5deg); }
+      60%  { transform: translateY(-6px) scale(1.05) rotate(3deg); }
+      100% { transform: translateY(0) scale(1) rotate(0); }
+    }
+    .chick-label {
+      font-size: 13px;
+      color: #e67e22;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 1px;
+    }
+
+    /* ===== JAR ===== */
+    .jar-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin: 10px 0 6px;
+    }
+    .jar-outer {
+      position: relative;
+      width: 180px;
+      height: 210px;
+    }
+
+    /* jar SVG background */
+    .jar-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* fill level */
+    .jar-fill {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      border-radius: 0 0 60px 60px;
+      overflow: hidden;
+      transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .jar-fill-color {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ffe08a 0%, #ffc436 60%, #ffaa00 100%);
+      border-radius: 0 0 60px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* wave on top of fill */
+    .jar-wave {
+      position: absolute;
+      top: -8px; left: -10%;
+      width: 120%;
+      height: 16px;
+      background: rgba(255,255,255,0.35);
+      border-radius: 50%;
+      animation: wave 2.2s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%,100% { transform: translateX(0) scaleY(1); }
+      50%      { transform: translateX(6px) scaleY(1.2); }
+    }
+
+    /* coins inside jar */
+    .jar-coins {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-end;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 6px;
+      pointer-events: none;
+    }
+    .jar-coin {
+      font-size: 14px;
+      animation: coinPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes coinPop {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* glass shine */
+    .jar-shine {
+      position: absolute;
+      top: 30px; left: 26px;
+      width: 22px; height: 70px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0));
+      border-radius: 12px;
+      transform: rotate(-8deg);
+      pointer-events: none;
+    }
+
+    /* points on jar */
+    .jar-pts {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #e67e22;
+      margin-top: 2px;
+    }
+    .jar-pts span { font-size: 14px; color: #c0874a; }
+
+    /* level badge */
+    .level-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff9f43, #e67e22);
+      color: #fff;
+      border-radius: 99px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 4px;
+      box-shadow: 0 2px 6px rgba(230,126,34,0.3);
+    }
+    .next-level {
+      font-size: 11px;
+      color: #c0874a;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-area {
+      padding: 16px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s, box-shadow 0.12s;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    }
+    .action-btn:active { transform: scale(0.96); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .action-btn .btn-icon { font-size: 38px; flex-shrink: 0; }
+    .action-btn .btn-text { flex: 1; }
+    .action-btn .btn-name { font-size: 16px; font-weight: 800; }
+    .action-btn .btn-sub  { font-size: 12px; margin-top: 2px; opacity: 0.75; }
+    .action-btn .btn-pts  { font-size: 22px; font-weight: 900; flex-shrink: 0; }
+
+    .btn-get  { background: linear-gradient(135deg, #d4f5e9, #a8edcd); }
+    .btn-get .btn-name  { color: #1e8449; }
+    .btn-get .btn-pts   { color: #27ae60; }
+
+    .btn-give { background: linear-gradient(135deg, #fef5d4, #fde8a0); }
+    .btn-give .btn-name { color: #9a6a00; }
+    .btn-give .btn-pts  { color: #e67e22; }
+
+    .btn-self { background: linear-gradient(135deg, #fde2f0, #f9b8d8); }
+    .btn-self .btn-name { color: #8e2060; }
+    .btn-self .btn-pts  { color: #e91e8c; }
+
+    /* ===== MODAL ===== */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 200;
+      align-items: flex-end; justify-content: center;
+    }
+    .overlay.open { display: flex; animation: fadeIn 0.15s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: #fff;
+      border-radius: 28px 28px 0 0;
+      padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+      width: 100%; max-width: 480px;
+      animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-icon  { font-size: 48px; text-align: center; display: block; margin-bottom: 6px; }
+    .modal-title { font-size: 18px; font-weight: 800; text-align: center; color: #333; margin-bottom: 4px; }
+    .modal-pts   { font-size: 14px; text-align: center; color: #999; margin-bottom: 18px; }
+    .modal-textarea {
+      width: 100%;
+      background: #f8f8f8;
+      border: 2px solid #eee;
+      border-radius: 14px;
+      font-size: 15px;
+      padding: 12px;
+      resize: none;
+      height: 80px;
+      font-family: inherit;
+      color: #333;
+    }
+    .modal-textarea:focus { outline: none; border-color: #ffc436; }
+    .modal-footer { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-cancel {
+      flex: 1; background: #f0f0f0; border: none;
+      border-radius: 14px; padding: 14px;
+      font-size: 15px; font-family: inherit; cursor: pointer; color: #999;
+    }
+    .btn-ok {
+      flex: 2; border: none; border-radius: 14px; padding: 14px;
+      font-size: 16px; font-weight: 800; font-family: inherit;
+      cursor: pointer; color: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-ok.green { background: linear-gradient(135deg, #27ae60, #1e8449); }
+    .btn-ok.yellow { background: linear-gradient(135deg, #f39c12, #e67e22); }
+    .btn-ok.pink  { background: linear-gradient(135deg, #e91e8c, #c0176e); }
+
+    /* ===== CELEBRATION ===== */
+    .celebration {
+      display: none;
+      position: fixed; inset: 0;
+      z-index: 300;
+      pointer-events: none;
+      align-items: center; justify-content: center;
+    }
+    .celebration.show { display: flex; }
+    .celeb-box {
+      background: #fff;
+      border-radius: 28px;
+      padding: 28px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: celebPop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes celebPop {
+      0%   { transform: scale(0.3); opacity: 0; }
+      50%  { transform: scale(1.1); opacity: 1; }
+      75%  { transform: scale(0.95); }
+      85%  { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+    .celeb-emoji { font-size: 64px; display: block; }
+    .celeb-pts   {
+      font-size: 40px; font-weight: 900;
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .celeb-msg { font-size: 16px; font-weight: 700; color: #555; margin-top: 4px; }
+
+    /* confetti */
+    .confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 299; overflow: hidden; }
+    .cp {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 3px;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">🐣 ひよこ貯金箱</div>
+</div>
+
+<div class="chick-area">
+  <div class="chick" id="chick">🥚</div>
+  <div class="chick-label" id="chick-label">たまご</div>
+</div>
+
+<div class="jar-wrap">
+  <div>
+    <div class="jar-outer">
+      <!-- jar body SVG -->
+      <svg class="jar-svg" viewBox="0 0 180 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- jar body -->
+        <path d="M30 60 Q20 80 18 120 Q16 160 20 190 Q24 205 90 205 Q156 205 160 190 Q164 160 162 120 Q160 80 150 60 Z"
+          fill="rgba(255,236,180,0.35)" stroke="#f5c842" stroke-width="3"/>
+        <!-- jar neck -->
+        <rect x="52" y="30" width="76" height="32" rx="12"
+          fill="rgba(255,236,180,0.4)" stroke="#f5c842" stroke-width="3"/>
+        <!-- jar lid -->
+        <rect x="44" y="18" width="92" height="18" rx="9"
+          fill="#ffd966" stroke="#e6ac00" stroke-width="2"/>
+      </svg>
+
+      <!-- fill -->
+      <div class="jar-fill" id="jar-fill" style="height:0px;">
+        <div class="jar-fill-color">
+          <div class="jar-wave"></div>
+        </div>
+      </div>
+
+      <!-- coins -->
+      <div class="jar-coins" id="jar-coins"></div>
+
+      <!-- shine -->
+      <div class="jar-shine"></div>
+    </div>
+
+    <div class="jar-pts"><span>たまってる！</span><br><span id="total-pts">0</span><span>点</span></div>
+    <div style="text-align:center">
+      <span class="level-badge" id="level-badge">レベル1</span>
+    </div>
+    <div class="next-level" id="next-level">つぎのレベルまで 50点</div>
+  </div>
+</div>
+
+<div class="btn-area">
+  <button class="action-btn btn-get" onclick="openModal('get')">
+    <span class="btn-icon">💚</span>
+    <div class="btn-text">
+      <div class="btn-name">ありがとうをもらった</div>
+      <div class="btn-sub">だれかにありがとうされた！</div>
+    </div>
+    <span class="btn-pts">+10</span>
+  </button>
+
+  <button class="action-btn btn-give" onclick="openModal('give')">
+    <span class="btn-icon">🎁</span>
+    <div class="btn-text">
+      <div class="btn-name">プレゼントしたありがとう</div>
+      <div class="btn-sub">だれかにありがとうした！</div>
+    </div>
+    <span class="btn-pts">+10</span>
+  </button>
+
+  <button class="action-btn btn-self" onclick="openModal('self')">
+    <span class="btn-icon">🌸</span>
+    <div class="btn-text">
+      <div class="btn-name">自分にやさしくした</div>
+      <div class="btn-sub">えらいね、よくやってるね…</div>
+    </div>
+    <span class="btn-pts">+30</span>
+  </button>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeOutside(event)">
+  <div class="modal">
+    <span class="modal-icon" id="m-icon"></span>
+    <div class="modal-title" id="m-title"></div>
+    <div class="modal-pts"  id="m-pts"></div>
+    <textarea class="modal-textarea" id="m-memo" placeholder="どんなことがあった？（かかなくてもOK）"></textarea>
+    <div id="bonus-hint" style="font-size:12px;color:#f39c12;margin-top:6px;text-align:center;display:none">✍️ かいたら +5点ボーナス！</div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">やめる</button>
+      <button class="btn-ok" id="btn-ok" onclick="record()">きろくする！</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div class="confetti-wrap" id="confetti-wrap"></div>
+<div class="celebration" id="celebration">
+  <div class="celeb-box">
+    <span class="celeb-emoji" id="c-emoji"></span>
+    <div class="celeb-pts" id="c-pts"></div>
+    <div class="celeb-msg" id="c-msg"></div>
+  </div>
+</div>
+
+<script>
+const ACTIONS = {
+  get:  { icon:'💚', label:'ありがとうをもらった',     pts:10, color:'green',
+          msgs:['やったー！', 'ありがとうパワー！', 'うれしいね！'] },
+  give: { icon:'🎁', label:'プレゼントしたありがとう', pts:10, color:'yellow',
+          msgs:['えらい！', 'やさしいね！', 'ありがとうを言えた！'] },
+  self: { icon:'🌸', label:'自分にやさしくした',       pts:30, color:'pink',
+          msgs:['それが一番えらい！', 'じぶんを大切にできたね！', 'すごい！'] },
+};
+
+const CHICK_STAGES = [
+  { min:0,   emoji:'🥚', label:'たまご' },
+  { min:50,  emoji:'🐣', label:'うまれた！' },
+  { min:150, emoji:'🐥', label:'ひよこ' },
+  { min:300, emoji:'🐤', label:'すくすく！' },
+  { min:500, emoji:'🐔', label:'おとな' },
+  { min:800, emoji:'🌟🐔', label:'スーパーひよこ！' },
+];
+
+const JAR_FULL = 50; // points per level
+const MAX_COINS = 20;
+
+let state = JSON.parse(localStorage.getItem('hiyoko') || '{}');
+if (!state.pts) state.pts = 0;
+if (!state.coins) state.coins = [];
+
+let currentType = null;
+
+function getLevel() {
+  return Math.floor(state.pts / JAR_FULL) + 1;
+}
+function getFillPct() {
+  return ((state.pts % JAR_FULL) / JAR_FULL) * 100;
+}
+function getChick() {
+  for (let i = CHICK_STAGES.length - 1; i >= 0; i--) {
+    if (state.pts >= CHICK_STAGES[i].min) return CHICK_STAGES[i];
+  }
+  return CHICK_STAGES[0];
+}
+
+function save() { localStorage.setItem('hiyoko', JSON.stringify(state)); }
+
+function render() {
+  // points
+  document.getElementById('total-pts').textContent = state.pts;
+
+  // chick
+  const chick = getChick();
+  document.getElementById('chick').textContent = chick.emoji;
+  document.getElementById('chick-label').textContent = chick.label;
+
+  // level
+  const lv = getLevel();
+  document.getElementById('level-badge').textContent = 'レベル ' + lv;
+  const rem = JAR_FULL - (state.pts % JAR_FULL);
+  document.getElementById('next-level').textContent = rem === JAR_FULL
+    ? 'レベルアップおめでとう！'
+    : 'つぎのレベルまで あと ' + rem + '点';
+
+  // jar fill
+  const pct = getFillPct();
+  const maxH = 155;
+  document.getElementById('jar-fill').style.height = (maxH * pct / 100) + 'px';
+
+  // coins
+  const coinsEl = document.getElementById('jar-coins');
+  coinsEl.innerHTML = '';
+  const coinEmojis = ['⭐','💛','✨','🌟','💫'];
+  const count = Math.min(Math.floor(state.pts / 5), MAX_COINS);
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('span');
+    c.className = 'jar-coin';
+    c.style.animationDelay = (i * 0.03) + 's';
+    c.textContent = coinEmojis[i % coinEmojis.length];
+    coinsEl.appendChild(c);
+  }
+}
+
+// modal
+function openModal(type) {
+  currentType = type;
+  const a = ACTIONS[type];
+  document.getElementById('m-icon').textContent  = a.icon;
+  document.getElementById('m-title').textContent = a.label;
+  document.getElementById('m-pts').textContent   = '+' + a.pts + '点 たまるよ！';
+  const memo = document.getElementById('m-memo');
+  memo.value = '';
+  memo.oninput = () => {
+    document.getElementById('bonus-hint').style.display = memo.value.trim() ? 'block' : 'none';
+  };
+  document.getElementById('bonus-hint').style.display = 'none';
+  document.getElementById('btn-ok').className = 'btn-ok ' + a.color;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  currentType = null;
+}
+function closeOutside(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function record() {
+  if (!currentType) return;
+  const a = ACTIONS[currentType];
+  const memo = document.getElementById('m-memo').value.trim();
+  const bonus = memo ? 5 : 0;
+  const prevLv = getLevel();
+  state.pts += a.pts + bonus;
+  const newLv  = getLevel();
+  save();
+  closeModal();
+  render();
+
+  // bounce chick
+  const chick = document.getElementById('chick');
+  chick.classList.remove('bounce');
+  void chick.offsetWidth;
+  chick.classList.add('bounce');
+
+  // celebrate
+  const msg = a.msgs[Math.floor(Math.random() * a.msgs.length)];
+  const totalPts = a.pts + bonus;
+  celebrate(a.icon, '+' + totalPts + 'てん！', bonus ? msg + '✍️ボーナス+5！' : msg);
+
+  // level up?
+  if (newLv > prevLv) {
+    setTimeout(() => celebrate('🎉', 'レベルアップ！', 'レベル ' + newLv + ' になった！'), 1200);
+  }
+}
+
+function celebrate(emoji, pts, msg) {
+  document.getElementById('c-emoji').textContent = emoji;
+  document.getElementById('c-pts').textContent   = pts;
+  document.getElementById('c-msg').textContent   = msg;
+  const el = document.getElementById('celebration');
+  el.classList.add('show');
+  launchConfetti();
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function launchConfetti() {
+  const wrap  = document.getElementById('confetti-wrap');
+  const colors = ['#ffd700','#ff6b9d','#74d7f7','#a8e6a3','#ffb347','#c7a4ff'];
+  for (let i = 0; i < 35; i++) {
+    const p = document.createElement('div');
+    p.className = 'cp';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      top:-12px;
+      background:${colors[i % colors.length]};
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      transform:rotate(${Math.random()*360}deg);
+      animation:fall ${0.7+Math.random()*1.2}s ease-out ${Math.random()*0.4}s forwards;
+    `;
+    wrap.appendChild(p);
+    setTimeout(() => p.remove(), 2500);
+  }
+}
+
+// inject fall keyframe
+const s = document.createElement('style');
+s.textContent = `@keyframes fall {
+  0%   { transform:translateY(0) rotate(0deg);   opacity:1; }
+  100% { transform:translateY(${window.innerHeight+30}px) rotate(720deg); opacity:0; }
+}`;
+document.head.appendChild(s);
+
+render();
+</script>
+</body>
+</html>
